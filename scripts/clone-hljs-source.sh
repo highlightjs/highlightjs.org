@@ -2,7 +2,7 @@
 set -e
 
 HLJS_REPO="https://github.com/highlightjs/highlight.js.git"
-HLJS_COMMIT="f7f7d3803bd898e37c017ffb881317f0cde04a70"
+HLJS_COMMIT="8c9ed72808fb2a58180a0f2a128262a0cb67280b"
 
 clean_data_dir() {
   mkdir -p data/{downloads,snippets}/
