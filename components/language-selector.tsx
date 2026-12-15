@@ -9,8 +9,7 @@ interface Props {
 
 export const LanguageSelector = ({ className, onChange, value }: Props) => {
   const handleOnChange = (event: SyntheticEvent<HTMLSelectElement>) => {
-    const language = event.currentTarget.value;
-    onChange(language === '(auto)' ? '' : language);
+    onChange(event.currentTarget.value);
   };
 
   return (
@@ -19,8 +18,11 @@ export const LanguageSelector = ({ className, onChange, value }: Props) => {
         Language
       </label>
       <select id="lang-selector" onChange={handleOnChange} value={value}>
-        {['(auto)', ...hljs.listLanguages()].map((language) => (
-          <option key={language}>{language}</option>
+        <option value=""></option>
+        {hljs.listLanguages().map((language) => (
+          <option key={language} value={language}>
+            {language}
+          </option>
         ))}
       </select>
     </div>

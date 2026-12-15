@@ -14,9 +14,12 @@ function createMarkup(result: HighlightResult): { __html: string } {
   return { __html: result.value.trim() };
 }
 
-function highlight(code: string, language: string | null): HighlightResult {
+function highlight(
+  code: string,
+  language: string | null
+): HighlightResult | null {
   if (language === null || language.trim() === '') {
-    return hljs.highlightAuto(code);
+    return null;
   }
 
   return hljs.highlight(code, { language });
@@ -29,16 +32,19 @@ export const CodeBlock = ({
   className,
 }: Props) => {
   const result = highlight(code, language);
-  const markup = createMarkup(result);
   const hljsTheme = themes.indexOf(theme) >= 0 ? theme : 'atom-one-dark';
-  const name = hljs.getLanguage(result.language);
+  const name = result ? hljs.getLanguage(result.language) : null;
 
   return (
     <pre
       className={`theme-${hljsTheme} shadow-3xl text-sm relative overflow-hidden max-w-full ${className}`}
     >
       <span className="hljs mb-0 p-4 block min-h-full overflow-auto">
-        <code dangerouslySetInnerHTML={markup} />
+        {result ? (
+          <code dangerouslySetInnerHTML={createMarkup(result)} />
+        ) : (
+          <code>{code.trim()}</code>
+        )}
       </span>
       <small className="bg-black/30 absolute top-0 right-0 uppercase font-bold text-xs rounded-bl-md px-2 py-1">
         <span className="sr-only">Language:</span>
