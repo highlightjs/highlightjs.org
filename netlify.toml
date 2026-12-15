@@ -1,2 +1,5 @@
+[build.environment]
+  NODE_VERSION = "22"
+
 [functions.api_download]
   included_files = ["data/downloads/*.js", "data/bundle-cache.zip"]
