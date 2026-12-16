@@ -16,6 +16,19 @@ npm run build
 npm run dev
 ```
 
+## Download a custom build (API v2)
+
+The [download page](https://highlightjs.org/download) sends a `POST` request to `/api/download`. Set `languages` to an array of language IDs from `hljs.listLanguages()`:
+
+```bash
+curl --fail https://highlightjs.org/api/download \
+  --header 'Content-Type: application/json' \
+  --data '{"api": 2, "languages": ["javascript", "python"]}' \
+  --output highlight.zip
+```
+
+Extract `highlight.zip` and load either `highlight.js` or `highlight.min.js` from the archive root with a `<script>` tag. Both files include the selected languages.
+
 ## Production
 
 The production version of this website is hosted on Heroku since server-side functionality was needed to support our custom build functionality.
