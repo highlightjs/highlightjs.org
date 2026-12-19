@@ -296,6 +296,7 @@ const LanguageCategory = ({ category }: LanguageCategoryProps) => {
 const Download = () => {
   const [filter, setFilter] = useState('');
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [downloadFailed, setDownloadFailed] = useState(false);
 
   const editLanguage = (languages: string | string[], add: boolean) => {
     return (currLangs: string[]) => {
@@ -327,28 +328,37 @@ const Download = () => {
     }
   };
 
-  const handleOnSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleOnSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setDownloadFailed(false);
 
     const formData = new FormData(event.currentTarget);
     const languages = formData.getAll('languages');
 
-    fetch('/api/download', {
-      method: 'POST',
-      body: JSON.stringify({
-        api: 2,
-        languages,
-      }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-      .then((response) => response.blob())
-      .then((response) => {
-        const blob = new Blob([response], { type: 'application/json' });
-
-        saveAs(blob, 'highlight.zip');
+    try {
+      const response = await fetch('/api/download', {
+        method: 'POST',
+        body: JSON.stringify({
+          api: 2,
+          languages,
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
+
+      const contentType = response.headers.get('Content-Type');
+      if (
+        !response.ok ||
+        contentType?.split(';')[0].trim().toLowerCase() !== 'application/zip'
+      ) {
+        throw new Error('Expected a ZIP download');
+      }
+
+      saveAs(await response.blob(), 'highlight.zip');
+    } catch {
+      setDownloadFailed(true);
+    }
   };
 
   const allLangSelected =
@@ -382,6 +392,17 @@ const Download = () => {
                   <BundlerControls />
                 </section>
               </StickyElement>
+
+              {downloadFailed && (
+                <Alert
+                  className="mb-6"
+                  type={AlertTypes.Danger}
+                  title="Download failed"
+                >
+                  Try again. If you selected many languages, try a smaller
+                  bundle.
+                </Alert>
+              )}
 
               <Alert
                 className="mb-6"
